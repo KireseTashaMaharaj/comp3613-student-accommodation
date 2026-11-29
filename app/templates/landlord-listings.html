@@ -1,0 +1,109 @@
+{% extends "authenticated-base.html" %}
+{% block title %}My listings · NestLink{% endblock %}
+
+{% block subpage_content %}
+<section class="listing-page">
+  <div class="listing-heading">
+    <div>
+      <h1>My listings</h1>
+      <p>Submit accommodation listings and manage their lifecycle.</p>
+    </div>
+  </div>
+
+  <section class="listing-card" aria-labelledby="new-listing-heading">
+    <h2 id="new-listing-heading">Submit a new listing</h2>
+    <form method="post" action="{{ url_for('landlord_listing_submit') }}" class="listing-form">
+      <div class="listing-field listing-field-wide">
+        <label for="title">Title</label>
+        <input id="title" name="title" class="form-control" required>
+      </div>
+
+      <div class="listing-field">
+        <label for="area">Area</label>
+        <select id="area" name="area" class="form-select" required>
+          <option value="" selected disabled>Select an area</option>
+          <option value="st_augustine">St. Augustine</option>
+          <option value="mount_hope">Mount Hope</option>
+        </select>
+      </div>
+
+      <div class="listing-field">
+        <label for="price">Price</label>
+        <input id="price" name="price" type="number" min="1" class="form-control" required>
+      </div>
+
+      <div class="listing-field listing-field-wide">
+        <label for="amenities">Amenities</label>
+        <input id="amenities" name="amenities" class="form-control" placeholder="wifi, parking">
+      </div>
+
+      <div class="listing-field">
+        <label for="contact_phone">Contact phone</label>
+        <input id="contact_phone" name="contact_phone" type="tel" class="form-control" required>
+      </div>
+
+      <div class="listing-field">
+        <label for="contact_email">Contact email</label>
+        <input id="contact_email" name="contact_email" type="email" class="form-control" required>
+      </div>
+
+      <div class="listing-form-actions">
+        <button type="submit" class="btn btn-primary">Submit listing</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="listing-card" aria-labelledby="existing-listings-heading">
+    <h2 id="existing-listings-heading">Existing listings</h2>
+    {% if listings %}
+    <div class="table-responsive listing-table-wrap">
+      <table class="table listing-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Area</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for listing in listings %}
+          <tr>
+            <td>{{ listing.title }}</td>
+            <td>{{ listing.area }}</td>
+            <td>{{ listing.price }}</td>
+            <td>
+              <span class="listing-status">{{ listing.status }}</span>
+              {% if listing.status == "rejected" and listing.rejection_reason %}
+              <div>Rejection reason: {{ listing.rejection_reason }}</div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="listing-row-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('landlord_listing_edit_view', listing_id=listing.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('landlord_listing_transition', listing_id=listing.id) }}">
+                  <input type="hidden" name="action" value="activate">
+                  <button type="submit" class="btn btn-sm btn-success">Activate</button>
+                </form>
+                <form method="post" action="{{ url_for('landlord_listing_transition', listing_id=listing.id) }}">
+                  <input type="hidden" name="action" value="deactivate">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Deactivate</button>
+                </form>
+                <form method="post" action="{{ url_for('landlord_listing_transition', listing_id=listing.id) }}">
+                  <input type="hidden" name="action" value="resubmit">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">Resubmit</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="listing-empty">You do not have any listings yet.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Edit listing · NestLink{% endblock %}
+
+{% block subpage_content %}
+<section class="listing-page">
+  <div class="listing-heading">
+    <div>
+      <h1>Edit listing</h1>
+      <p>Update your listing details. Its status will not change.</p>
+    </div>
+  </div>
+
+  <section class="listing-card" aria-labelledby="edit-listing-heading">
+    <h2 id="edit-listing-heading">{{ listing.title }}</h2>
+    <form method="post" action="{{ url_for('landlord_listing_update', listing_id=listing.id) }}" class="listing-form">
+      <div class="listing-field listing-field-wide">
+        <label for="title">Title</label>
+        <input id="title" name="title" class="form-control" value="{{ listing.title }}" required>
+      </div>
+
+      <div class="listing-field">
+        <label for="area">Area</label>
+        <select id="area" name="area" class="form-select" required>
+          {% if listing.area not in ['st_augustine', 'mount_hope'] %}
+          <option value="{{ listing.area }}" selected>{{ listing.area }}</option>
+          {% endif %}
+          <option value="st_augustine" {{ 'selected' if listing.area == 'st_augustine' }}>St. Augustine</option>
+          <option value="mount_hope" {{ 'selected' if listing.area == 'mount_hope' }}>Mount Hope</option>
+        </select>
+      </div>
+
+      <div class="listing-field">
+        <label for="price">Price</label>
+        <input id="price" name="price" type="number" min="1" class="form-control" value="{{ listing.price }}" required>
+      </div>
+
+      <div class="listing-field listing-field-wide">
+        <label for="amenities">Amenities</label>
+        <input id="amenities" name="amenities" class="form-control" value="{{ listing.amenities }}">
+      </div>
+
+      <div class="listing-field">
+        <label for="contact_phone">Contact phone</label>
+        <input id="contact_phone" name="contact_phone" type="tel" class="form-control" value="{{ listing.contact_phone }}" required>
+      </div>
+
+      <div class="listing-field">
+        <label for="contact_email">Contact email</label>
+        <input id="contact_email" name="contact_email" type="email" class="form-control" value="{{ listing.contact_email }}" required>
+      </div>
+
+      <div class="listing-field listing-field-wide">
+        <label for="photos">Photos</label>
+        <textarea id="photos" name="photos" class="form-control" rows="3">{{ listing.photos }}</textarea>
+        <small>Enter photo paths or URLs, separated by commas.</small>
+      </div>
+
+      <div class="listing-form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('landlord_listings_view') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}

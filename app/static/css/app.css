@@ -445,6 +445,129 @@ a {
   border: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent);
 }
 
+/* —— Landlord listings —— */
+.listing-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.listing-heading h1 {
+  margin-bottom: 0.35rem;
+}
+
+.listing-card {
+  background: #f7faf8;
+  border: 1px solid color-mix(in srgb, var(--brand-ink) 12%, transparent);
+  border-radius: var(--brand-radius);
+  padding: clamp(1rem, 3vw, 1.35rem);
+}
+
+.listing-card h2 {
+  font-family: var(--brand-font-display);
+  font-size: 1.1rem;
+  margin: 0 0 1rem;
+}
+
+.listing-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.listing-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.listing-field-wide,
+.listing-form-actions {
+  grid-column: 1 / -1;
+}
+
+.listing-field label {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.listing-form .form-control,
+.listing-form .form-select {
+  border-radius: var(--brand-radius);
+  border-color: color-mix(in srgb, var(--brand-ink) 20%, transparent);
+}
+
+.listing-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.listing-form-actions .btn {
+  border-radius: var(--brand-radius);
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent-ink);
+  font-weight: 700;
+}
+
+.listing-table {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.listing-status {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-accent-2) 18%, transparent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.listing-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.listing-row-actions form {
+  margin: 0;
+}
+
+.listing-row-actions .btn {
+  border-radius: var(--brand-radius);
+}
+
+.listing-empty {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .app-topbar {
+    align-items: flex-start;
+  }
+
+  .app-topnav {
+    justify-content: flex-end;
+  }
+
+  .listing-form {
+    grid-template-columns: 1fr;
+  }
+
+  .listing-field-wide,
+  .listing-form-actions {
+    grid-column: auto;
+  }
+
+  .listing-form-actions .btn {
+    width: 100%;
+  }
+
+  .listing-table {
+    min-width: 620px;
+  }
+}
+
 /* —— Ops config —— */
 .cfg-body {
   background: var(--brand-bg);

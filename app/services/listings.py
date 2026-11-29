@@ -7,12 +7,12 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from app.models.listing_status_change import ListingStatusChange
 from app.database import engine
 from app.models.listing import Listing
+from app.models.listing_status_change import ListingStatusChange
 from app.models.message import Message
-from app.services.housing_auth import get_user
 from app.repositories import ListingRepository
+from app.services.housing_auth import get_user
 from app.services.listing_lifecycle import ListingLifecycle
 from app.services.listing_states import InvalidTransitionError
 
@@ -59,6 +59,44 @@ def submit_listing(
             status="pending",
             created_at=_now(),
         )
+        session.add(listing)
+        session.commit()
+        session.refresh(listing)
+        return {"ok": True, "listing": listing.model_dump()}
+
+
+def update_listing(
+    landlord_id: int,
+    listing_id: int,
+    *,
+    title: str,
+    area: str,
+    price: int,
+    amenities: str,
+    contact_phone: str,
+    contact_email: str,
+    photos: str,
+) -> dict[str, Any]:
+    user = get_user(landlord_id)
+    if not user or user["role"] != "landlord":
+        return {"ok": False, "error": "landlords only"}
+    if price <= 0:
+        return {"ok": False, "error": "price must be positive"}
+
+    with Session(engine) as session:
+        listing = session.get(Listing, listing_id)
+        if listing is None:
+            return {"ok": False, "error": "listing not found"}
+        if listing.landlord_id != landlord_id:
+            return {"ok": False, "error": "not your listing"}
+
+        listing.title = title
+        listing.area = area
+        listing.price = price
+        listing.amenities = amenities
+        listing.contact_phone = contact_phone
+        listing.contact_email = contact_email
+        listing.photos = photos
         session.add(listing)
         session.commit()
         session.refresh(listing)

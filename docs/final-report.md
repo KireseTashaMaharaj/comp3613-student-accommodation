@@ -46,6 +46,7 @@ We interviewed stakeholders for the Job Board and Career Advising scenarios befo
 #### In scope
 
 - The State-pattern listing lifecycle and `ListingStatusChange` history.
+- Landlord rejection-reason display and status-preserving listing edits; admin review of status history.
 - Landlord ownership checks on status transitions and student visibility derived from listing state.
 - Automated tests for lifecycle transitions, ownership checks, status history, and visibility.
 - Render deployment configuration in `render.yaml`.
@@ -57,10 +58,7 @@ We interviewed stakeholders for the Job Board and Career Advising scenarios befo
 - REQ-02: listings are not restricted to St. Augustine and Mount Hope.
 - REQ-07: area and price filters exist, but amenity matching is a case-sensitive substring check.
 - REQ-08: messaging exists, but students can message listings that are not visible to them.
-- REQ-10 and REQ-12: rejection reasons and status history are stored, but there is no endpoint for landlords to view the reason or users to review status history.
-- REQ-13 and REQ-24: there is no listing edit flow.
 - REQ-14: landlords are not notified about listing status changes.
-- REQ-15: ownership is checked for landlord status transitions, but there is no landlord listing-view or edit endpoint.
 - REQ-16: we added responsive CSS but didn't actually test it on a phone or check load times.
 - REQ-17: students cannot record/cancel interest, and landlords are not notified of withdrawn interest.
 - REQ-18: saved-listing notifications are not implemented.

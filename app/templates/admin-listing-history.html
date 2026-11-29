@@ -1,0 +1,46 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Listing history · NestLink{% endblock %}
+
+{% block subpage_content %}
+<section class="listing-page">
+  <div class="listing-heading">
+    <div>
+      <h1>Status history</h1>
+      <p>{{ listing.title }}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin_listings_view') }}">Back to listings</a>
+  </div>
+
+  <section class="listing-card" aria-labelledby="listing-history-heading">
+    <h2 id="listing-history-heading">Status changes</h2>
+    {% if history %}
+    <div class="table-responsive listing-table-wrap">
+      <table class="table listing-table">
+        <thead>
+          <tr>
+            <th>Old status</th>
+            <th>New status</th>
+            <th>Changed by</th>
+            <th>When</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for change in history %}
+          <tr>
+            <td>{{ change.old_status }}</td>
+            <td>{{ change.new_status }}</td>
+            <td>{{ change.changed_by }}</td>
+            <td>{{ change.changed_at }}</td>
+            <td>{{ change.reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="listing-empty">No status changes have been recorded.</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
