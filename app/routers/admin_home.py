@@ -1,8 +1,12 @@
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import Form, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi import status
+
+from app.dependencies.auth import AdminDep
 from app.dependencies.session import SessionDep
-from app.dependencies.auth import AdminDep, IsUserLoggedIn, get_current_user, is_admin
+from app.repositories.user import UserRepository
+from app.services import listings
+from app.utilities.flash import flash
+
 from . import router, templates
 
 
@@ -10,12 +14,81 @@ from . import router, templates
 async def admin_home_view(
     request: Request,
     user: AdminDep,
-    db:SessionDep
+    db: SessionDep,
 ):
     return templates.TemplateResponse(
-        request=request, 
+        request=request,
         name="admin.html",
         context={
             "user": user
         }
+    )
+
+
+@router.get("/admin/listings", response_class=HTMLResponse)
+async def admin_listings_view(
+    request: Request,
+    user: AdminDep,
+    db: SessionDep,
+):
+    landlord_users = {
+        landlord.id: landlord.display_name or landlord.username
+        for landlord in UserRepository(db).get_all_users()
+        if landlord.role == "landlord"
+    }
+    all_listings = listings.list_all()
+    all_listings.sort(
+        key=lambda listing: (listing["status"] != "pending", listing["id"])
+    )
+    for listing in all_listings:
+        listing["landlord"] = landlord_users.get(
+            listing["landlord_id"], "Unknown landlord"
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admin-listings.html",
+        context={
+            "user": user,
+            "listings": all_listings,
+        },
+    )
+
+
+@router.post("/admin/listings/{listing_id}/transition")
+async def admin_listing_transition(
+    request: Request,
+    listing_id: int,
+    user: AdminDep,
+    action: str = Form(),
+    reason: str = Form(default=""),
+):
+    if action == "reject" and not reason.strip():
+        flash(request, "A reason is required to reject a listing.", "danger")
+    else:
+        result = listings.transition(
+            user.id,
+            listing_id,
+            action,
+            reason=reason if action == "reject" else None,
+        )
+        if result.get("ok"):
+            success_messages = {
+                "provisionally_accept": "Listing provisionally accepted.",
+                "verify": "Listing verified successfully.",
+                "reject": "Listing rejected successfully.",
+                "suspend": "Listing suspended successfully.",
+                "reinstate": "Listing reinstated successfully.",
+            }
+            flash(
+                request,
+                success_messages.get(action, "Listing updated successfully."),
+                "success",
+            )
+        else:
+            flash(request, result.get("error", "Could not update listing"), "danger")
+
+    return RedirectResponse(
+        url=request.url_for("admin_listings_view"),
+        status_code=status.HTTP_303_SEE_OTHER,
     )
