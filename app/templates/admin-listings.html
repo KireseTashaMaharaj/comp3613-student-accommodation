@@ -35,6 +35,7 @@
             <td><span class="listing-status">{{ listing.status }}</span></td>
             <td>
               <div class="listing-row-actions">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_listing_history_view', listing_id=listing.id) }}">History</a>
                 <form method="post" action="{{ url_for('admin_listing_transition', listing_id=listing.id) }}">
                   <input type="hidden" name="action" value="provisionally_accept">
                   <button type="submit" class="btn btn-sm btn-outline-primary">Provisionally accept</button>

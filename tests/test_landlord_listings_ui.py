@@ -1,9 +1,12 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session, select
 
+from app.database import engine
 from app.main import app
+from app.models.listing import Listing
+from app.models.listing_status_change import ListingStatusChange
 from app.seed import seed
-
 
 client = TestClient(app)
 
@@ -114,3 +117,122 @@ def test_transition_error_shows_service_message():
 
     result = client.get("/landlord/listings", cookies=cookies)
     assert "cannot activate a listing that is pending" in result.text
+
+
+def test_landlord_page_shows_reason_for_rejected_listing():
+    with Session(engine) as db:
+        listing = db.exec(
+            select(Listing).where(Listing.title == "Pending Unit")
+        ).one()
+        listing.status = "rejected"
+        db.add(listing)
+        db.add(
+            ListingStatusChange(
+                listing_id=listing.id,
+                old_status="pending",
+                new_status="rejected",
+                actor_id=1,
+                changed_at="2026-01-02T03:04:05+00:00",
+                reason="Missing safety documents",
+            )
+        )
+        db.commit()
+
+    cookies = login("landlord", "land-dev")
+    response = client.get("/landlord/listings", cookies=cookies)
+
+    assert response.status_code == 200
+    assert "Rejection reason: Missing safety documents" in response.text
+
+
+def test_landlord_can_edit_own_listing_without_changing_status_or_history():
+    with Session(engine) as db:
+        listing = db.exec(
+            select(Listing).where(Listing.title == "Pending Unit")
+        ).one()
+        listing.status = "rejected"
+        db.add(listing)
+        db.add(
+            ListingStatusChange(
+                listing_id=listing.id,
+                old_status="pending",
+                new_status="rejected",
+                actor_id=1,
+                reason="Missing safety documents",
+            )
+        )
+        db.commit()
+        listing_id = listing.id
+
+    cookies = login("landlord", "land-dev")
+    listings_page = client.get("/landlord/listings", cookies=cookies)
+    assert f"/landlord/listings/{listing_id}/edit" in listings_page.text
+
+    edit_page = client.get(
+        f"/landlord/listings/{listing_id}/edit",
+        cookies=cookies,
+    )
+    assert edit_page.status_code == 200
+    assert 'name="photos"' in edit_page.text
+    assert 'value="Pending Unit"' in edit_page.text
+
+    response = client.post(
+        f"/landlord/listings/{listing_id}/edit",
+        cookies=cookies,
+        data={
+            "title": "Updated Unit",
+            "area": "st_augustine",
+            "price": "3100",
+            "amenities": "wifi, laundry",
+            "contact_phone": "555-0123",
+            "contact_email": "updated@example.com",
+            "photos": "front.jpg, kitchen.jpg",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+
+    with Session(engine) as db:
+        updated = db.get(Listing, listing_id)
+        changes = db.exec(
+            select(ListingStatusChange).where(
+                ListingStatusChange.listing_id == listing_id
+            )
+        ).all()
+        assert updated is not None
+        assert updated.title == "Updated Unit"
+        assert updated.area == "st_augustine"
+        assert updated.price == 3100
+        assert updated.amenities == "wifi, laundry"
+        assert updated.contact_phone == "555-0123"
+        assert updated.contact_email == "updated@example.com"
+        assert updated.photos == "front.jpg, kitchen.jpg"
+        assert updated.status == "rejected"
+        assert len(changes) == 1
+
+
+def test_landlord_cannot_edit_another_landlords_listing():
+    cookies = login("landlord2", "land-dev")
+    response = client.get("/landlord/listings/1/edit", cookies=cookies)
+    assert response.status_code == 404
+
+    response = client.post(
+        "/landlord/listings/1/edit",
+        cookies=cookies,
+        data={
+            "title": "Unauthorized edit",
+            "area": "mount_hope",
+            "price": "1",
+            "amenities": "",
+            "contact_phone": "555-0100",
+            "contact_email": "attacker@example.com",
+            "photos": "",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+
+    with Session(engine) as db:
+        listing = db.get(Listing, 1)
+        assert listing is not None
+        assert listing.title == "Verified Active Flat"

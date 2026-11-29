@@ -1,0 +1,58 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Browse listings · NestLink{% endblock %}
+
+{% block subpage_content %}
+<section class="listing-page">
+  <div class="listing-heading">
+    <div>
+      <h1>Browse listings</h1>
+      <p>Find active accommodation and contact the landlord directly.</p>
+    </div>
+  </div>
+
+  <section class="listing-card" aria-labelledby="listing-filters-heading">
+    <h2 id="listing-filters-heading">Filter listings</h2>
+    <form method="get" action="{{ url_for('student_listings_view') }}" class="listing-form">
+      <div class="listing-field">
+        <label for="area">Area</label>
+        <select id="area" name="area" class="form-select">
+          <option value="any" {{ 'selected' if area == 'any' else '' }}>Any area</option>
+          <option value="st_augustine" {{ 'selected' if area == 'st_augustine' else '' }}>St. Augustine</option>
+          <option value="mount_hope" {{ 'selected' if area == 'mount_hope' else '' }}>Mount Hope</option>
+        </select>
+      </div>
+
+      <div class="listing-field">
+        <label for="max_price">Maximum price</label>
+        <input id="max_price" name="max_price" type="number" min="0" class="form-control" value="{{ max_price if max_price is not none else '' }}">
+      </div>
+
+      <div class="listing-field listing-field-wide">
+        <label for="amenity">Amenity</label>
+        <input id="amenity" name="amenity" class="form-control" value="{{ amenity }}" placeholder="e.g. wifi">
+      </div>
+
+      <div class="listing-form-actions">
+        <button type="submit" class="btn btn-primary">Apply filters</button>
+      </div>
+    </form>
+  </section>
+
+  {% if listings %}
+  <div class="listing-results">
+    {% for listing in listings %}
+    <article class="listing-card" aria-labelledby="listing-title-{{ listing.id }}">
+      <h2 id="listing-title-{{ listing.id }}">{{ listing.title }}</h2>
+      <p><strong>Area:</strong> {{ listing.area }}</p>
+      <p><strong>Price:</strong> {{ listing.price }}</p>
+      <p><strong>Amenities:</strong> {{ listing.amenities or "None listed" }}</p>
+      <p><strong>Landlord phone:</strong> {{ listing.contact_phone }}</p>
+      <p><strong>Landlord email:</strong> <a href="mailto:{{ listing.contact_email }}">{{ listing.contact_email }}</a></p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="listing-card listing-empty">No listings match your filters</p>
+  {% endif %}
+</section>
+{% endblock %}

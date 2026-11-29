@@ -10,8 +10,10 @@
 <div class="app-actions">
   {% if user.role == "landlord" %}
   <a href="{{ url_for('landlord_listings_view') }}">My listings</a>
+  {% elif user.role == "admin" %}
+  <a href="{{ url_for('admin_home_view') }}">Admin dashboard</a>
+  {% elif user.role == "student" %}
+  <a href="{{ url_for('student_listings_view') }}">Student listings</a>
   {% endif %}
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/api/student/listings">Student listings</a>
 </div>
 {% endblock %}

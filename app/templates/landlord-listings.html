@@ -73,9 +73,15 @@
             <td>{{ listing.title }}</td>
             <td>{{ listing.area }}</td>
             <td>{{ listing.price }}</td>
-            <td><span class="listing-status">{{ listing.status }}</span></td>
+            <td>
+              <span class="listing-status">{{ listing.status }}</span>
+              {% if listing.status == "rejected" and listing.rejection_reason %}
+              <div>Rejection reason: {{ listing.rejection_reason }}</div>
+              {% endif %}
+            </td>
             <td>
               <div class="listing-row-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('landlord_listing_edit_view', listing_id=listing.id) }}">Edit</a>
                 <form method="post" action="{{ url_for('landlord_listing_transition', listing_id=listing.id) }}">
                   <input type="hidden" name="action" value="activate">
                   <button type="submit" class="btn btn-sm btn-success">Activate</button>

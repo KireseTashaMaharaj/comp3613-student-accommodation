@@ -1,8 +1,12 @@
-from fastapi import Form, Request, status
+from fastapi import Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlmodel import select
 
 from app.dependencies.auth import AdminDep
 from app.dependencies.session import SessionDep
+from app.models.listing import Listing
+from app.models.listing_status_change import ListingStatusChange
+from app.models.user import User
 from app.repositories.user import UserRepository
 from app.services import listings
 from app.utilities.flash import flash
@@ -51,6 +55,52 @@ async def admin_listings_view(
         context={
             "user": user,
             "listings": all_listings,
+        },
+    )
+
+
+@router.get(
+    "/admin/listings/{listing_id}/history",
+    response_class=HTMLResponse,
+)
+async def admin_listing_history_view(
+    request: Request,
+    listing_id: int,
+    user: AdminDep,
+    db: SessionDep,
+):
+    listing = db.get(Listing, listing_id)
+    if listing is None:
+        raise HTTPException(status_code=404, detail="Listing not found")
+
+    rows = db.exec(
+        select(ListingStatusChange, User)
+        .outerjoin(User, ListingStatusChange.actor_id == User.id)
+        .where(ListingStatusChange.listing_id == listing_id)
+        .order_by(ListingStatusChange.id)
+    ).all()
+    history = [
+        {
+            "old_status": change.old_status,
+            "new_status": change.new_status,
+            "changed_by": (
+                actor.display_name or actor.username
+                if actor is not None
+                else "Unknown user"
+            ),
+            "changed_at": change.changed_at,
+            "reason": change.reason,
+        }
+        for change, actor in rows
+    ]
+
+    return templates.TemplateResponse(
+        request=request,
+        name="admin-listing-history.html",
+        context={
+            "user": user,
+            "listing": listing,
+            "history": history,
         },
     )
 

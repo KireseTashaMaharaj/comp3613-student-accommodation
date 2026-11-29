@@ -1,7 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session, select
 
+from app.database import engine
 from app.main import app
+from app.models.listing import Listing
+from app.models.listing_status_change import ListingStatusChange
 from app.routers import admin_home
 from app.seed import seed
 
@@ -47,6 +51,8 @@ def test_admin_listings_shows_all_rows_and_pending_first():
     assert "st_augustine" in response.text
     assert "2800" in response.text
     assert "3500" in response.text
+    assert "/admin/listings/1/history" in response.text
+    assert "/admin/listings/2/history" in response.text
     for action in (
         "provisionally_accept",
         "verify",
@@ -63,6 +69,55 @@ def test_admin_home_links_to_review_listings():
     response = client.get("/admin", cookies=cookies)
     assert response.status_code == 200
     assert 'href="http://testserver/admin/listings">Review listings</a>' in response.text
+    assert 'href="http://testserver/admin/listings">All listings</a>' in response.text
+    assert "/docs" not in response.text
+
+
+def test_admin_history_page_shows_every_status_change():
+    with Session(engine) as db:
+        listing = db.exec(
+            select(Listing).where(Listing.title == "Pending Unit")
+        ).one()
+        db.add_all(
+            [
+                ListingStatusChange(
+                    listing_id=listing.id,
+                    old_status="pending",
+                    new_status="provisionally_accepted",
+                    actor_id=1,
+                    changed_at="2026-01-02T03:04:05+00:00",
+                    reason="Documents received",
+                ),
+                ListingStatusChange(
+                    listing_id=listing.id,
+                    old_status="provisionally_accepted",
+                    new_status="rejected",
+                    actor_id=4,
+                    changed_at="2026-01-03T04:05:06+00:00",
+                    reason="Missing safety documents",
+                ),
+            ]
+        )
+        db.commit()
+        listing_id = listing.id
+
+    cookies = login("admin", "admin-dev")
+    response = client.get(
+        f"/admin/listings/{listing_id}/history",
+        cookies=cookies,
+    )
+
+    assert response.status_code == 200
+    first_change = response.text.index("Documents received")
+    second_change = response.text.index("Missing safety documents")
+    assert first_change < second_change
+    assert "pending" in response.text
+    assert "provisionally_accepted" in response.text
+    assert "rejected" in response.text
+    assert "Campus Admin" in response.text
+    assert "Landlord One" in response.text
+    assert "2026-01-02T03:04:05+00:00" in response.text
+    assert "2026-01-03T04:05:06+00:00" in response.text
 
 
 @pytest.mark.parametrize(
