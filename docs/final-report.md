@@ -13,7 +13,7 @@ Bits & Giggles
 Student Accommodation
 
 ## Date
-30 Nov 2026
+6 Dec 2026
 
 ## Deliverable
 Final report
@@ -138,13 +138,40 @@ The State pattern fits the listing lifecycle because allowed actions depend on t
 
 The old design stored a listing's status in five places—a status string and four flags—that could disagree; our design gives each listing one status, and each status decides which moves are allowed.
 
-| Inherited defect | Where (file/function) | Effect | How we fixed it | Test that proves it |
-| --- | --- | --- | --- | --- |
-| Status and four flags could disagree. | `app/models/listing.py`; `app/services/lifecycle.py::apply_action()` | The displayed status and lifecycle flags could describe different states. | `Listing.status` is the single source of truth; `ListingLifecycle` delegates moves to state classes. | `tests/test_state_transitions.py::test_allowed_transition_moves_to_expected_status`; we didn't need a test for this since the four flags were removed from `Listing`, so they can't disagree anymore. |
-| Actions could skip review, activate rejected listings, or move invalid states. | `app/services/lifecycle.py::apply_action()` | Listings could reach states without the required review or from an invalid starting state. | `PendingState`, `RejectedState.resubmit`, `ActiveState`, and the other state classes allow only defined moves. | `tests/test_state_transitions.py::test_illegal_transition_raises_and_leaves_status_unchanged`. |
-| Student visibility could follow the active flag even when status was not active. | `app/services/lifecycle.py::visible_to_students()` | A pending or rejected listing with a stale active flag could appear to students. | `ActiveState.is_visible()` defines visibility from the current state; `ListingsService.browse_for_students()` uses it. | `tests/test_state_transitions.py::test_only_active_listings_are_visible_to_students`; `tests/integration/test_student_browse_visibility.py::test_student_browse_shows_only_the_active_listing`. |
-| A landlord could transition another landlord's listing. | `app/services/listings.py::transition()` | Role checks did not confirm the listing owner. | `ListingsService.transition()` checks landlord ownership before a landlord action. | `tests/integration/test_listing_transitions.py::test_landlord_cannot_transition_another_landlords_listing`. |
-| Status changes were not recorded. | `app/services/listings.py::transition()` | There was no persistent record of the old/new status, actor, time, or reason. | `ListingsService.transition()` writes a `ListingStatusChange` for successful transitions. | `tests/integration/test_listing_transitions.py::test_successful_transition_creates_one_status_change_record`; `tests/test_status_history.py::test_successful_transition_records_status_change`. |
+### Status and four flags could disagree.
+
+- **Where:** `app/models/listing.py`; `app/services/lifecycle.py::apply_action()`
+- **Effect:** The displayed status and lifecycle flags could describe different states.
+- **How we fixed it:** `Listing.status` is the single source of truth; `ListingLifecycle` delegates moves to state classes.
+- **Test that proves it:** `tests/test_state_transitions.py::test_allowed_transition_moves_to_expected_status`; we didn't need a test for this since the four flags were removed from `Listing`, so they can't disagree anymore.
+
+### Actions could skip review, activate rejected listings, or move invalid states.
+
+- **Where:** `app/services/lifecycle.py::apply_action()`
+- **Effect:** Listings could reach states without the required review or from an invalid starting state.
+- **How we fixed it:** `PendingState`, `RejectedState.resubmit`, `ActiveState`, and the other state classes allow only defined moves.
+- **Test that proves it:** `tests/test_state_transitions.py::test_illegal_transition_raises_and_leaves_status_unchanged`.
+
+### Student visibility could follow the active flag even when status was not active.
+
+- **Where:** `app/services/lifecycle.py::visible_to_students()`
+- **Effect:** A pending or rejected listing with a stale active flag could appear to students.
+- **How we fixed it:** `ActiveState.is_visible()` defines visibility from the current state; `ListingsService.browse_for_students()` uses it.
+- **Test that proves it:** `tests/test_state_transitions.py::test_only_active_listings_are_visible_to_students`; `tests/integration/test_student_browse_visibility.py::test_student_browse_shows_only_the_active_listing`.
+
+### A landlord could transition another landlord's listing.
+
+- **Where:** `app/services/listings.py::transition()`
+- **Effect:** Role checks did not confirm the listing owner.
+- **How we fixed it:** `ListingsService.transition()` checks landlord ownership before a landlord action.
+- **Test that proves it:** `tests/integration/test_listing_transitions.py::test_landlord_cannot_transition_another_landlords_listing`.
+
+### Status changes were not recorded.
+
+- **Where:** `app/services/listings.py::transition()`
+- **Effect:** There was no persistent record of the old/new status, actor, time, or reason.
+- **How we fixed it:** `ListingsService.transition()` writes a `ListingStatusChange` for successful transitions.
+- **Test that proves it:** `tests/integration/test_listing_transitions.py::test_successful_transition_creates_one_status_change_record`; `tests/test_status_history.py::test_successful_transition_records_status_change`.
 
 Known remaining defects: ASSIGNMENT.md also calls out eligibility and geographic restrictions, filters, and messaging. Eligibility is not enforced beyond checking the student role, listings are not restricted to the allowed areas, amenity matching is a case-sensitive substring check, and messages can be sent about pending or rejected listings. These issues remain unresolved.
 
@@ -305,20 +332,18 @@ To check the special feature end to end through the HTTP API, we wrote a Postman
 
 ### Review
 
-Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, RS = Raymond Sookdeo.
-
 | Owner | Task | Status | Comments |
 | --- | --- | --- | --- |
-| KM | #1 Set up repository | Completed | repo forked, collaborators added, link attached |
-| KM | #2 Create project doc draft | Completed | docs/report.md linked on card |
-| KM | #3 Conduct exploratory interviews (Job Board, Career Advising) | Completed | transcripts attached |
+| Kirese | #1 Set up repository | Completed | repo forked, collaborators added, link attached |
+| Kirese | #2 Create project doc draft | Completed | docs/report.md linked on card |
+| Kirese | #3 Conduct exploratory interviews (Job Board, Career Advising) | Completed | transcripts attached |
 | Kirese | #4 Conduct Student Accommodation interview (Campus Admin) | Completed | transcript attached |
-| KC | #5 Conduct Student Accommodation interview (Student Seeker) | Completed | transcript attached |
-| RS | #6 Conduct Student Accommodation interview (Landlord) | Completed | transcript attached |
-| KC | #7 Write requirements list | Completed | first version pushed by Kirese in pull request #1, updated by Keon |
-| KC | #8 Draw use case diagram | Completed | image in docs/diagrams |
-| CC | #9 Draw class diagrams and write pattern rationale | Completed | merged via pull request #2 |
-| KM | #10 Write Sprint 1 report | Completed | compiled from the group’s deliverables |
+| Keon | #5 Conduct Student Accommodation interview (Student Seeker) | Completed | transcript attached |
+| Raymond | #6 Conduct Student Accommodation interview (Landlord) | Completed | transcript attached |
+| Keon | #7 Write requirements list | Completed | first version pushed by Kirese in pull request #1, updated by Keon |
+| Keon | #8 Draw use case diagram | Completed | image in docs/diagrams |
+| Calliste | #9 Draw class diagrams and write pattern rationale | Completed | merged via pull request #2 |
+| Kirese | #10 Write Sprint 1 report | Completed | compiled from the group’s deliverables |
 
 ### Retrospective
 
@@ -355,8 +380,6 @@ See the “Planning for Sprint 2” table at the start of the Sprint 2 Report be
 
 ### Sprint 2 Review
 
-Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, RS = Raymond Sookdeo.
-
 | Owner | Task number and title | PR | Status | Comments |
 | --- | --- | --- | --- | --- |
 | Kirese | #11 Implement ListingState base class and InvalidTransitionError | #3 | Completed | done by Kirese |
@@ -378,8 +401,8 @@ Owner key (who actually did the work, from the Trello board and commit history):
 | Calliste | #29 Add ListingStatusChange model | #16 | Completed | done by Calliste |
 | Calliste | #28 Unit tests for allowed and illegal transitions per state | #19 | Completed | done by Raymond |
 | Calliste | #26 Update class diagram if the design changes | — | Completed | done by Kirese (docs/class-diagram-sprint2) |
-| KC | #25 Integration tests: transition API, ownership and status history | #13, #17 | Completed | |
-| RS | #28 Add integration tests for student browse visibility | #20 | Completed | |
+| Keon | #25 Integration tests: transition API, ownership and status history | #13, #17 | Completed | |
+| Raymond | #28 Add integration tests for student browse visibility | #20 | Completed | |
 
 ### Retrospective
 
@@ -744,18 +767,6 @@ vector:job-board:administrator
 If I could improve something on the job board, the biggest thing would be to create a feedback loop for applicants. Right now, once students apply, they often don’t know if their application has been reviewed or what the next steps are. It would be great if we could provide them with more updates or notifications throughout the process.
 As for frustrations, sometimes employers find the revision process for rejected listings a bit cumbersome. They have to revise and resubmit before I can review it again, and that can slow things down. For students, the lack of feedback after applying is definitely a common concern. Overall, making the communication clearer for everyone involved would really help.
 07:00 PM2.8s
-Controls
-Shared interview budgetShared pool
-11k left · 4.0k / 15k used27% used
-Sized for one focused requirements interview. Usage updates after each reply.
-Scenario
-Job Board
-Locked · job-board
-PersonaJob Board AdministratorEmployerGraduate Applicant
-Mode
-Vector RAG▾
-
-▾
 ```
 
 ### Scenario: Career Advising | Persona: Career Advisor | Date: 15 Nov 2026
@@ -796,17 +807,6 @@ Great question! If we could improve a few things, I'd say the biggest focus shou
 Another area for improvement would be the user interface. Making it more intuitive could really help students navigate their options more easily. Sometimes, they get overwhelmed with information, so simplifying how we present the suggestions could make a big difference.
 As for frustrations, students occasionally feel like the recommendations don’t fully capture their interests or unique situations. They want to see more personalized options based on their specific courses or career aspirations. So, enhancing the system’s ability to tailor suggestions would definitely help improve their experience.
 07:29 PM2.9s
-Controls
-Shared interview budgetShared pool
-11k left · 4.0k / 15k used27% used
-Sized for one focused requirements interview. Usage updates after each reply.
-Scenario
-Career Based Advising
-Locked · career-advising
-PersonaCareer Advisor
-Mode
-Vector RAG▾
-
 ```
 
 ## B. Selected pull requests
