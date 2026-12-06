@@ -282,7 +282,7 @@ To check the special feature end to end through the HTTP API, we wrote a Postman
 
 ![Live listing lifecycle UI](live-feature.png)
 
-*The deployed landlord and listing lifecycle interface showing live listing status controls.*
+*The deployed student browse page: only active listings are shown to students.*
 
 # 10. Sprint reports 1–3
 
@@ -305,7 +305,7 @@ To check the special feature end to end through the HTTP API, we wrote a Postman
 
 ### Review
 
-Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, C = Raymond Sookdeo.
+Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, RS = Raymond Sookdeo.
 
 | Owner | Task | Status | Comments |
 | --- | --- | --- | --- |
@@ -314,7 +314,7 @@ Owner key (who actually did the work, from the Trello board and commit history):
 | KM | #3 Conduct exploratory interviews (Job Board, Career Advising) | Completed | transcripts attached |
 | Kirese | #4 Conduct Student Accommodation interview (Campus Admin) | Completed | transcript attached |
 | KC | #5 Conduct Student Accommodation interview (Student Seeker) | Completed | transcript attached |
-| C | #6 Conduct Student Accommodation interview (Landlord) | Completed | transcript attached |
+| RS | #6 Conduct Student Accommodation interview (Landlord) | Completed | transcript attached |
 | KC | #7 Write requirements list | Completed | first version pushed by Kirese in pull request #1, updated by Keon |
 | KC | #8 Draw use case diagram | Completed | image in docs/diagrams |
 | CC | #9 Draw class diagrams and write pattern rationale | Completed | merged via pull request #2 |
@@ -355,7 +355,7 @@ See the “Planning for Sprint 2” table at the start of the Sprint 2 Report be
 
 ### Sprint 2 Review
 
-Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, C = Raymond Sookdeo.
+Owner key (who actually did the work, from the Trello board and commit history): KM = Kirese Maharaj, CC = Calliste Charles, KC = Keon Cummings, RS = Raymond Sookdeo.
 
 | Owner | Task number and title | PR | Status | Comments |
 | --- | --- | --- | --- | --- |
@@ -379,7 +379,7 @@ Owner key (who actually did the work, from the Trello board and commit history):
 | Calliste | #28 Unit tests for allowed and illegal transitions per state | #19 | Completed | done by Raymond |
 | Calliste | #26 Update class diagram if the design changes | — | Completed | done by Kirese (docs/class-diagram-sprint2) |
 | KC | #25 Integration tests: transition API, ownership and status history | #13, #17 | Completed | |
-| C | #28 Add integration tests for student browse visibility | #20 | Completed | |
+| RS | #28 Add integration tests for student browse visibility | #20 | Completed | |
 
 ### Retrospective
 
@@ -428,10 +428,10 @@ Pull requests went to our group repo this time; two were opened against the lect
 | Kirese | #49 Build landlord UI pages | #25 | Completed | done by Kirese |
 | Kirese | #50 Build admin UI pages | #25 | Completed | done by Kirese |
 | Kirese | #51 Build student UI pages | #25 | Completed | done by Kirese |
-| Kirese | #45 Exit interview prep | — | Scheduled | |
-| Raymond | #46 Exit interview prep | — | Scheduled | |
-| Keon | #47 Exit interview prep | — | Scheduled | |
-| Calliste | #48 Exit interview prep | — | Scheduled | |
+| Kirese | #45 Exit interview prep | — | Cancelled | exit interview no longer required by the lecturer |
+| Raymond | #46 Exit interview prep | — | Cancelled | exit interview no longer required by the lecturer |
+| Keon | #47 Exit interview prep | — | Cancelled | exit interview no longer required by the lecturer |
+| Calliste | #48 Exit interview prep | — | Cancelled | exit interview no longer required by the lecturer |
 
 ### Sprint 3 Retrospective
 
@@ -443,8 +443,8 @@ What we'd do differently: confirm the full requirements (including UI) with the 
 
 # 11. Links
 
-- Repo URL: [GitHub repository](https://github.com/KireseTashaMaharaj/comp3613-student-accommodation)
-- Trello invite link: [Trello board (invite link, no expiry)](https://trello.com/invite/b/6afa14e50c61eaff6fe541ca/ATTIe681ab9ba7da000f241b3afd0602f0c681B3A252/comp-3613-bits-giggles)
+- Repo URL: https://github.com/KireseTashaMaharaj/comp3613-student-accommodation
+- Trello invite link (no expiry): https://trello.com/invite/b/6afa14e50c61eaff6fe541ca/ATTIe681ab9ba7da000f241b3afd0602f0c681B3A252/comp-3613-bits-giggles
 - Deployed app: https://student-accommodation-z30b.onrender.com
 - YouTube presentation: https://youtu.be/TwRh6eq4Aj0
 - Submitted commit: tag `final-submission` (the version that was deployed and shown in the video).
